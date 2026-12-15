@@ -1,0 +1,116 @@
+; Pure Kotoba S-form Companion Ontology for cloud-itonami/app-itonami-media
+; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
+; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
+
+(ontology cloud.itonami.itonamimedialink.ontology
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:status :active-companion)
+  (:as-of "2026-12-15")
+  (:authority "cloud-itonami/app-itonami-media")
+  (:iri-base "https://itonami.cloud/ns/itonami-media-link#")
+
+  (class :itonami-media-link/MediaCorpus
+    (:extends [:kotoba/Resource])
+    (:implements [:itonami-media-link/DomainGovernedArtifact])
+    (:primary-key :itonami-media-link/corpusId)
+    (:required [:itonami-media-link/corpusId :itonami-media-link/sourceUrl :itonami-media-link/entityCount :itonami-media-link/lastSyncedAt :itonami-media-link/isActive :itonami-media-link/deskId])
+    (:invariant "A corpus must have at least one active source before any entity is eligible for datom publication.")
+    (:meaning "Governs how external corpora are ingested and validated before datom emission."))
+
+  (class :itonami-media-link/MediaEntity
+    (:extends [:kotoba/Resource])
+    (:implements [:itonami-media-link/DomainGovernedArtifact])
+    (:primary-key :itonami-media-link/entityId)
+    (:required [:itonami-media-link/entityId :itonami-media-link/entityType :itonami-media-link/displayName :itonami-media-link/scoreValue :itonami-media-link/taxonomyPath :itonami-media-link/isPublished :itonami-media-link/corpusId])
+    (:invariant "Every emitted datom must reference an entity that exists in the active corpus and has a non-null attribute.")
+    (:meaning "Ensures that only well-formed datoms with valid entity references are emitted to the Kotoba surface."))
+
+  (class :itonami-media-link/KotobaDatom
+    (:extends [:kotoba/Resource])
+    (:implements [:itonami-media-link/DomainGovernedArtifact])
+    (:primary-key :itonami-media-link/datomId)
+    (:required [:itonami-media-link/datomId :itonami-media-link/entityRef :itonami-media-link/attributeRef :itonami-media-link/valueString :itonami-media-link/txTimestamp :itonami-media-link/isRetracted :itonami-media-link/entityId])
+    (:invariant "A media entity may only be classified under a taxonomy node whose depth is greater than its parent's depth.")
+    (:meaning "Enforces hierarchical integrity of taxonomy assignments across media entities."))
+
+  (class :itonami-media-link/MediaLink
+    (:extends [:kotoba/Resource])
+    (:implements [:itonami-media-link/DomainGovernedArtifact])
+    (:primary-key :itonami-media-link/linkId)
+    (:required [:itonami-media-link/linkId :itonami-media-link/sourceEntityId :itonami-media-link/targetEntityId :itonami-media-link/linkType :itonami-media-link/confidence :itonami-media-link/entityId])
+    (:invariant "A desk run must complete within the configured timeout and must not emit datoms for retracted entities.")
+    (:meaning "Defines the operational boundary within which a media desk may execute collection and publishing workflows."))
+
+  (class :itonami-media-link/MediaDesk
+    (:extends [:kotoba/Resource])
+    (:implements [:itonami-media-link/DomainGovernedArtifact])
+    (:primary-key :itonami-media-link/deskId)
+    (:required [:itonami-media-link/deskId :itonami-media-link/deskName :itonami-media-link/actorDid :itonami-media-link/runCount :itonami-media-link/lastRunAt :itonami-media-link/isEnabled])
+    (:invariant "A media link is only persisted when its confidence value meets or exceeds the configured threshold of 0.75.")
+    (:meaning "Establishes the minimum confidence required for a media link to be persisted."))
+
+  (class :itonami-media-link/MediaTaxonomy
+    (:extends [:kotoba/Resource])
+    (:implements [:itonami-media-link/DomainGovernedArtifact])
+    (:primary-key :itonami-media-link/taxonomyId)
+    (:required [:itonami-media-link/taxonomyId :itonami-media-link/parentNode :itonami-media-link/label :itonami-media-link/depth :itonami-media-link/isActive :itonami-media-link/entityId])
+    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
+    (:meaning "A hierarchical taxonomy node used to classify media entities within the Itonami media domain."))
+
+  (relation :itonami-media-link/corpusContainsEntity
+    (:from :itonami-media-link/MediaCorpus)
+    (:to :itonami-media-link/MediaEntity)
+    (:foreign-key :itonami-media-link/corpusId))
+
+  (relation :itonami-media-link/entityHasDatom
+    (:from :itonami-media-link/MediaEntity)
+    (:to :itonami-media-link/KotobaDatom)
+    (:foreign-key :itonami-media-link/entityId))
+
+  (relation :itonami-media-link/entityLinkedToEntity
+    (:from :itonami-media-link/MediaEntity)
+    (:to :itonami-media-link/MediaLink)
+    (:foreign-key :itonami-media-link/entityId))
+
+  (relation :itonami-media-link/deskProcessesCorpus
+    (:from :itonami-media-link/MediaDesk)
+    (:to :itonami-media-link/MediaCorpus)
+    (:foreign-key :itonami-media-link/deskId))
+
+  (relation :itonami-media-link/entityClassifiedByTaxonomy
+    (:from :itonami-media-link/MediaEntity)
+    (:to :itonami-media-link/MediaTaxonomy)
+    (:foreign-key :itonami-media-link/entityId))
+
+  (action :itonami-media-link/sync-media-corpus
+    (:target :itonami-media-link/MediaCorpus)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Trigger a synchronisation of the corpus from its external source (PokeAPI, Wikidata, etc.) and update entity counts and lastSyncedAt."))
+
+  (action :itonami-media-link/score-media-entity
+    (:target :itonami-media-link/MediaEntity)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Recompute the relevance score for a media entity using the score module and update scoreValue."))
+
+  (action :itonami-media-link/publish-kotoba-datom
+    (:target :itonami-media-link/KotobaDatom)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Emit a datom to the Kotoba S-form datomic surface via the registered operator DID."))
+
+  (action :itonami-media-link/run-media-desk
+    (:target :itonami-media-link/MediaDesk)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Execute a desk run that orchestrates collection, scoring, and publishing for associated corpora."))
+
+  (action :itonami-media-link/classify-media-entity
+    (:target :itonami-media-link/MediaEntity)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Assign or update the taxonomy classification for a media entity based on the taxonomy module."))
+
+)
