@@ -11,10 +11,16 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace publishKotobaDatom {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    attributeRef: {
-      displayName: 'AttributeRef';
+    attribute: {
+      displayName: 'Attribute';
       multiplicity: false;
       nullable: false;
+      type: 'string';
+    };
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
       type: 'string';
     };
     createdAt: {
@@ -41,12 +47,6 @@ export namespace publishKotobaDatom {
       nullable: true;
       type: 'string';
     };
-    entityRef: {
-      displayName: 'EntityRef';
-      multiplicity: false;
-      nullable: false;
-      type: 'string';
-    };
     executionMode: {
       displayName: 'ExecutionMode';
       multiplicity: false;
@@ -59,17 +59,29 @@ export namespace publishKotobaDatom {
       nullable: false;
       type: 'string';
     };
-    isRetracted: {
-      displayName: 'IsRetracted';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
       nullable: true;
-      type: 'boolean';
+      type: 'string';
     };
-    txTimestamp: {
-      displayName: 'TxTimestamp';
+    publishedAt: {
+      displayName: 'PublishedAt';
       multiplicity: false;
       nullable: true;
       type: 'timestamp';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    txId: {
+      displayName: 'TxId';
+      multiplicity: false;
+      nullable: false;
+      type: 'integer';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -83,8 +95,8 @@ export namespace publishKotobaDatom {
       nullable: false;
       type: 'string';
     };
-    valueString: {
-      displayName: 'ValueString';
+    value: {
+      displayName: 'Value';
       multiplicity: false;
       nullable: false;
       type: 'string';
@@ -92,10 +104,12 @@ export namespace publishKotobaDatom {
   };
 
   /**
-   * Emit a datom to the Kotoba S-form datomic surface via the registered operator DID.
+   * Publishes a governed assertion about a media entity as a Kotoba S-form datom to the Kotoba store.
    */
   export interface Params {
-    readonly attributeRef: ActionParam.PrimitiveType<'string'>;
+    readonly attribute: ActionParam.PrimitiveType<'string'>;
+
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
@@ -105,27 +119,29 @@ export namespace publishKotobaDatom {
 
     readonly entityId?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly entityRef: ActionParam.PrimitiveType<'string'>;
-
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isRetracted?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly txTimestamp?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly publishedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly txId: ActionParam.PrimitiveType<'integer'>;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
     readonly validationDigest: ActionParam.PrimitiveType<'string'>;
 
-    readonly valueString: ActionParam.PrimitiveType<'string'>;
+    readonly value: ActionParam.PrimitiveType<'string'>;
   }
 
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Emit a datom to the Kotoba S-form datomic surface via the registered operator DID.
+     * Publishes a governed assertion about a media entity as a Kotoba S-form datom to the Kotoba store.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: publishKotobaDatom.Params,
@@ -140,30 +156,32 @@ export namespace publishKotobaDatom {
 }
 
 /**
- * Emit a datom to the Kotoba S-form datomic surface via the registered operator DID.
+ * Publishes a governed assertion about a media entity as a Kotoba S-form datom to the Kotoba store.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"string">} attributeRef
+ * @param {ActionParam.PrimitiveType<"string">} attribute
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"string">} datomId
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} [entityId]
- * @param {ActionParam.PrimitiveType<"string">} entityRef
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} [isRetracted]
- * @param {ActionParam.PrimitiveType<"timestamp">} [txTimestamp]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"timestamp">} [publishedAt]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"integer">} txId
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
- * @param {ActionParam.PrimitiveType<"string">} valueString
+ * @param {ActionParam.PrimitiveType<"string">} value
  */
 export interface publishKotobaDatom extends ActionDefinition<publishKotobaDatom.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'publishKotobaDatom';
-    description: 'Emit a datom to the Kotoba S-form datomic surface via the registered operator DID.';
+    description: 'Publishes a governed assertion about a media entity as a Kotoba S-form datom to the Kotoba store.';
     displayName: 'Publish Kotoba Datom';
     modifiedEntities: {
       KotobaDatom: {

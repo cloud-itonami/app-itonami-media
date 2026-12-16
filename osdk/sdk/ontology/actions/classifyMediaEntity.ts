@@ -11,6 +11,18 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace classifyMediaEntity {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    classification: {
+      displayName: 'Classification';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
     corpusId: {
       displayName: 'CorpusId';
       multiplicity: false;
@@ -22,6 +34,12 @@ export namespace classifyMediaEntity {
       multiplicity: false;
       nullable: false;
       type: 'timestamp';
+    };
+    deskId: {
+      displayName: 'DeskId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
     };
     displayName: {
       displayName: 'DisplayName';
@@ -37,12 +55,6 @@ export namespace classifyMediaEntity {
     };
     entityId: {
       displayName: 'EntityId';
-      multiplicity: false;
-      nullable: false;
-      type: 'string';
-    };
-    entityType: {
-      displayName: 'EntityType';
       multiplicity: false;
       nullable: false;
       type: 'string';
@@ -65,17 +77,23 @@ export namespace classifyMediaEntity {
       nullable: true;
       type: 'boolean';
     };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     scoreValue: {
       displayName: 'ScoreValue';
       multiplicity: false;
       nullable: false;
       type: 'double';
-    };
-    taxonomyPath: {
-      displayName: 'TaxonomyPath';
-      multiplicity: false;
-      nullable: true;
-      type: 'string';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -92,12 +110,18 @@ export namespace classifyMediaEntity {
   };
 
   /**
-   * Assign or update the taxonomy classification for a media entity based on the taxonomy module.
+   * Assigns a taxonomy classification to a media entity based on its attributes and corpus metadata.
    */
   export interface Params {
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly classification: ActionParam.PrimitiveType<'string'>;
+
     readonly corpusId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
+
+    readonly deskId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly displayName: ActionParam.PrimitiveType<'string'>;
 
@@ -105,17 +129,17 @@ export namespace classifyMediaEntity {
 
     readonly entityId: ActionParam.PrimitiveType<'string'>;
 
-    readonly entityType: ActionParam.PrimitiveType<'string'>;
-
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
     readonly isPublished?: ActionParam.PrimitiveType<'boolean'> | null;
 
-    readonly scoreValue: ActionParam.PrimitiveType<'double'>;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly taxonomyPath?: ActionParam.PrimitiveType<'string'> | null;
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly scoreValue: ActionParam.PrimitiveType<'double'>;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -125,7 +149,7 @@ export namespace classifyMediaEntity {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Assign or update the taxonomy classification for a media entity based on the taxonomy module.
+     * Assigns a taxonomy classification to a media entity based on its attributes and corpus metadata.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: classifyMediaEntity.Params,
@@ -140,30 +164,33 @@ export namespace classifyMediaEntity {
 }
 
 /**
- * Assign or update the taxonomy classification for a media entity based on the taxonomy module.
+ * Assigns a taxonomy classification to a media entity based on its attributes and corpus metadata.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
+ * @param {ActionParam.PrimitiveType<"string">} classification
  * @param {ActionParam.PrimitiveType<"string">} [corpusId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
+ * @param {ActionParam.PrimitiveType<"string">} [deskId]
  * @param {ActionParam.PrimitiveType<"string">} displayName
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
- * @param {ActionParam.PrimitiveType<"string">} entityType
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
  * @param {ActionParam.PrimitiveType<"boolean">} [isPublished]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"double">} scoreValue
- * @param {ActionParam.PrimitiveType<"string">} [taxonomyPath]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface classifyMediaEntity extends ActionDefinition<classifyMediaEntity.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'classifyMediaEntity';
-    description: 'Assign or update the taxonomy classification for a media entity based on the taxonomy module.';
+    description: 'Assigns a taxonomy classification to a media entity based on its attributes and corpus metadata.';
     displayName: 'Classify Media Entity';
     modifiedEntities: {
       MediaEntity: {

@@ -2,7 +2,7 @@
   "actionTypes": {
     "classify-media-entity": {
       "apiName": "classify-media-entity",
-      "description": "Assign or update the taxonomy classification for a media entity based on the taxonomy module.",
+      "description": "Assigns a taxonomy classification to a media entity based on its attributes and corpus metadata.",
       "displayName": "Classify Media Entity",
       "operations": [
         {
@@ -11,6 +11,24 @@
         }
       ],
       "parameters": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
+        "classification": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "Classification",
+          "required": true,
+          "typeClasses": []
+        },
         "corpusId": {
           "dataType": {
             "type": "string"
@@ -27,6 +45,15 @@
           "description": "",
           "displayName": "CreatedAt",
           "required": true,
+          "typeClasses": []
+        },
+        "deskId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "DeskId",
+          "required": false,
           "typeClasses": []
         },
         "displayName": {
@@ -53,15 +80,6 @@
           },
           "description": "",
           "displayName": "EntityId",
-          "required": true,
-          "typeClasses": []
-        },
-        "entityType": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "EntityType",
           "required": true,
           "typeClasses": []
         },
@@ -136,6 +154,24 @@
           "required": false,
           "typeClasses": []
         },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
         "scoreValue": {
           "dataType": {
             "type": "double"
@@ -143,15 +179,6 @@
           "description": "",
           "displayName": "ScoreValue",
           "required": true,
-          "typeClasses": []
-        },
-        "taxonomyPath": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "TaxonomyPath",
-          "required": false,
           "typeClasses": []
         },
         "updatedAt": {
@@ -178,7 +205,7 @@
     },
     "publish-kotoba-datom": {
       "apiName": "publish-kotoba-datom",
-      "description": "Emit a datom to the Kotoba S-form datomic surface via the registered operator DID.",
+      "description": "Publishes a governed assertion about a media entity as a Kotoba S-form datom to the Kotoba store.",
       "displayName": "Publish Kotoba Datom",
       "operations": [
         {
@@ -187,13 +214,22 @@
         }
       ],
       "parameters": {
-        "attributeRef": {
+        "attribute": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "AttributeRef",
+          "displayName": "Attribute",
           "required": true,
+          "typeClasses": []
+        },
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
           "typeClasses": []
         },
         "createdAt": {
@@ -232,15 +268,6 @@
           "required": false,
           "typeClasses": []
         },
-        "entityRef": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "EntityRef",
-          "required": true,
-          "typeClasses": []
-        },
         "executionMode": {
           "dataType": {
             "type": "string"
@@ -303,22 +330,40 @@
             }
           }
         },
-        "isRetracted": {
+        "ontologyVerificationState": {
           "dataType": {
-            "type": "boolean"
+            "type": "string"
           },
           "description": "",
-          "displayName": "IsRetracted",
+          "displayName": "OntologyVerificationState",
           "required": false,
           "typeClasses": []
         },
-        "txTimestamp": {
+        "publishedAt": {
           "dataType": {
             "type": "timestamp"
           },
           "description": "",
-          "displayName": "TxTimestamp",
+          "displayName": "PublishedAt",
           "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "txId": {
+          "dataType": {
+            "type": "integer"
+          },
+          "description": "",
+          "displayName": "TxId",
+          "required": true,
           "typeClasses": []
         },
         "updatedAt": {
@@ -339,12 +384,12 @@
           "required": true,
           "typeClasses": []
         },
-        "valueString": {
+        "value": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "ValueString",
+          "displayName": "Value",
           "required": true,
           "typeClasses": []
         }
@@ -354,7 +399,7 @@
     },
     "run-media-desk": {
       "apiName": "run-media-desk",
-      "description": "Execute a desk run that orchestrates collection, scoring, and publishing for associated corpora.",
+      "description": "Executes a batch processing run across all entities assigned to the desk.",
       "displayName": "Run Media Desk",
       "operations": [
         {
@@ -363,13 +408,22 @@
         }
       ],
       "parameters": {
-        "actorDid": {
+        "batchSize": {
+          "dataType": {
+            "type": "integer"
+          },
+          "description": "",
+          "displayName": "BatchSize",
+          "required": true,
+          "typeClasses": []
+        },
+        "canonicalTargetId": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "ActorDid",
-          "required": true,
+          "displayName": "CanonicalTargetId",
+          "required": false,
           "typeClasses": []
         },
         "createdAt": {
@@ -390,12 +444,12 @@
           "required": true,
           "typeClasses": []
         },
-        "deskName": {
+        "deskLabel": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "DeskName",
+          "displayName": "DeskLabel",
           "required": true,
           "typeClasses": []
         },
@@ -470,31 +524,40 @@
             }
           }
         },
-        "isEnabled": {
-          "dataType": {
-            "type": "boolean"
-          },
-          "description": "",
-          "displayName": "IsEnabled",
-          "required": false,
-          "typeClasses": []
-        },
         "lastRunAt": {
           "dataType": {
             "type": "timestamp"
           },
           "description": "",
           "displayName": "LastRunAt",
+          "required": true,
+          "typeClasses": []
+        },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
           "required": false,
           "typeClasses": []
         },
-        "runCount": {
+        "repositoryAnchorId": {
           "dataType": {
-            "type": "integer"
+            "type": "string"
           },
           "description": "",
-          "displayName": "RunCount",
-          "required": true,
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "runCompleted": {
+          "dataType": {
+            "type": "boolean"
+          },
+          "description": "",
+          "displayName": "RunCompleted",
+          "required": false,
           "typeClasses": []
         },
         "updatedAt": {
@@ -521,7 +584,7 @@
     },
     "score-media-entity": {
       "apiName": "score-media-entity",
-      "description": "Recompute the relevance score for a media entity using the score module and update scoreValue.",
+      "description": "Computes a relevance score for a media entity using the media/score.cljk scoring function.",
       "displayName": "Score Media Entity",
       "operations": [
         {
@@ -530,6 +593,24 @@
         }
       ],
       "parameters": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
+        "classification": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "Classification",
+          "required": true,
+          "typeClasses": []
+        },
         "corpusId": {
           "dataType": {
             "type": "string"
@@ -546,6 +627,15 @@
           "description": "",
           "displayName": "CreatedAt",
           "required": true,
+          "typeClasses": []
+        },
+        "deskId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "DeskId",
+          "required": false,
           "typeClasses": []
         },
         "displayName": {
@@ -572,15 +662,6 @@
           },
           "description": "",
           "displayName": "EntityId",
-          "required": true,
-          "typeClasses": []
-        },
-        "entityType": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "EntityType",
           "required": true,
           "typeClasses": []
         },
@@ -655,6 +736,24 @@
           "required": false,
           "typeClasses": []
         },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
         "scoreValue": {
           "dataType": {
             "type": "double"
@@ -662,15 +761,6 @@
           "description": "",
           "displayName": "ScoreValue",
           "required": true,
-          "typeClasses": []
-        },
-        "taxonomyPath": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "TaxonomyPath",
-          "required": false,
           "typeClasses": []
         },
         "updatedAt": {
@@ -697,7 +787,7 @@
     },
     "sync-media-corpus": {
       "apiName": "sync-media-corpus",
-      "description": "Trigger a synchronisation of the corpus from its external source (PokeAPI, Wikidata, etc.) and update entity counts and lastSyncedAt.",
+      "description": "Ingests or refreshes entities from an external corpus source (PokeAPI, Wikidata) into the ontology.",
       "displayName": "Sync Media Corpus",
       "operations": [
         {
@@ -706,6 +796,15 @@
         }
       ],
       "parameters": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
         "corpusId": {
           "dataType": {
             "type": "string"
@@ -722,15 +821,6 @@
           "description": "",
           "displayName": "CreatedAt",
           "required": true,
-          "typeClasses": []
-        },
-        "deskId": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "DeskId",
-          "required": false,
           "typeClasses": []
         },
         "egressPermitted": {
@@ -813,15 +903,6 @@
             }
           }
         },
-        "isActive": {
-          "dataType": {
-            "type": "boolean"
-          },
-          "description": "",
-          "displayName": "IsActive",
-          "required": false,
-          "typeClasses": []
-        },
         "lastSyncedAt": {
           "dataType": {
             "type": "timestamp"
@@ -831,6 +912,24 @@
           "required": true,
           "typeClasses": []
         },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
         "sourceUrl": {
           "dataType": {
             "type": "string"
@@ -838,6 +937,15 @@
           "description": "",
           "displayName": "SourceUrl",
           "required": true,
+          "typeClasses": []
+        },
+        "syncEnabled": {
+          "dataType": {
+            "type": "boolean"
+          },
+          "description": "",
+          "displayName": "SyncEnabled",
+          "required": false,
           "typeClasses": []
         },
         "updatedAt": {
@@ -865,117 +973,109 @@
   },
   "actionTypesFullMetadata": {},
   "interfaceTypes": {
-    "DomainGovernedArtifact": {
+    "gov.DomainGovernedArtifact": {
       "allExtendsInterfaces": [],
       "allLinks": {},
       "allProperties": {
-        "egressPermitted": {
-          "apiName": "egressPermitted",
+        "gov.egressPermitted": {
+          "apiName": "gov.egressPermitted",
           "dataType": {
             "type": "boolean"
           },
-          "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-          "displayName": "Egress Permitted",
+          "displayName": "gov.egressPermitted",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.egressPermitted",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.egressPermitted",
           "typeClasses": []
         },
-        "executionMode": {
-          "apiName": "executionMode",
+        "gov.executionMode": {
+          "apiName": "gov.executionMode",
           "dataType": {
             "type": "string"
           },
-          "description": "Palantir OSDK governed execution mode.",
-          "displayName": "Execution Mode",
+          "displayName": "gov.executionMode",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.executionMode",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.executionMode",
           "typeClasses": []
         },
-        "governanceStatus": {
-          "apiName": "governanceStatus",
+        "gov.governanceStatus": {
+          "apiName": "gov.governanceStatus",
           "dataType": {
             "type": "string"
           },
-          "description": "Fail-closed OSDK governance state.",
-          "displayName": "Governance Status",
+          "displayName": "gov.governanceStatus",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.governanceStatus",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.governanceStatus",
           "typeClasses": []
         },
-        "validationDigest": {
-          "apiName": "validationDigest",
+        "gov.validationDigest": {
+          "apiName": "gov.validationDigest",
           "dataType": {
             "type": "string"
           },
-          "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-          "displayName": "Validation Digest",
+          "displayName": "gov.validationDigest",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.validationDigest",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.validationDigest",
           "typeClasses": []
         }
       },
       "allPropertiesV2": {},
-      "apiName": "DomainGovernedArtifact",
-      "description": "Common governed interface for cloud-itonami/app-itonami-media under ADR-2608130100 and ADR-0093.",
+      "apiName": "gov.DomainGovernedArtifact",
+      "description": "Canonical governed artifact interface imported from west-manifest governance-core.",
       "displayName": "DomainGovernedArtifact",
       "extendsInterfaces": [],
       "implementedByObjectTypes": [],
       "links": {},
       "properties": {
-        "egressPermitted": {
-          "apiName": "egressPermitted",
+        "gov.egressPermitted": {
+          "apiName": "gov.egressPermitted",
           "dataType": {
             "type": "boolean"
           },
-          "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-          "displayName": "Egress Permitted",
+          "displayName": "gov.egressPermitted",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.egressPermitted",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.egressPermitted",
           "typeClasses": []
         },
-        "executionMode": {
-          "apiName": "executionMode",
+        "gov.executionMode": {
+          "apiName": "gov.executionMode",
           "dataType": {
             "type": "string"
           },
-          "description": "Palantir OSDK governed execution mode.",
-          "displayName": "Execution Mode",
+          "displayName": "gov.executionMode",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.executionMode",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.executionMode",
           "typeClasses": []
         },
-        "governanceStatus": {
-          "apiName": "governanceStatus",
+        "gov.governanceStatus": {
+          "apiName": "gov.governanceStatus",
           "dataType": {
             "type": "string"
           },
-          "description": "Fail-closed OSDK governance state.",
-          "displayName": "Governance Status",
+          "displayName": "gov.governanceStatus",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.governanceStatus",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.governanceStatus",
           "typeClasses": []
         },
-        "validationDigest": {
-          "apiName": "validationDigest",
+        "gov.validationDigest": {
+          "apiName": "gov.validationDigest",
           "dataType": {
             "type": "string"
           },
-          "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-          "displayName": "Validation Digest",
+          "displayName": "gov.validationDigest",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.validationDigest",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.validationDigest",
           "typeClasses": []
         }
       },
       "propertiesV2": {},
-      "rid": "ri.interface.DomainGovernedArtifact"
+      "rid": "ri.interface.gov.DomainGovernedArtifact"
     }
   },
   "objectTypes": {
     "KotobaDatom": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -988,7 +1088,7 @@
           "cardinality": "ONE",
           "displayName": "sourceEntity",
           "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.MediaEntity.entity-has-datom.KotobaDatom",
+          "linkTypeRid": "ri.MediaEntity.entity-published-as-datom.KotobaDatom",
           "objectTypeApiName": "MediaEntity",
           "status": "ACTIVE"
         }
@@ -997,7 +1097,7 @@
         "aliases": [],
         "apiName": "KotobaDatom",
         "datasources": [],
-        "description": "A single datom (e, a, v, tx) emitted by the media service into the Kotoba S-form datomic surface for graph persistence.",
+        "description": "A published Datomic-style fact (datom) in the Kotoba S-form, representing a governed assertion about a media entity.",
         "displayName": "Kotoba Datom",
         "icon": {
           "color": "#2D72D2",
@@ -1007,12 +1107,24 @@
         "pluralDisplayName": "",
         "primaryKey": "datomId",
         "properties": {
-          "attributeRef": {
+          "attribute": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "AttributeRef",
-            "rid": "ri.KotobaDatom.attributeRef",
+            "displayName": "Attribute",
+            "rid": "ri.KotobaDatom.attribute",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.KotobaDatom.canonicalTargetId",
             "status": {
               "type": "active"
             },
@@ -1067,18 +1179,6 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "entityRef": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "EntityRef",
-            "rid": "ri.KotobaDatom.entityRef",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
           "executionMode": {
             "dataType": {
               "type": "string"
@@ -1103,24 +1203,48 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "isRetracted": {
+          "ontologyVerificationState": {
             "dataType": {
-              "type": "boolean"
+              "type": "string"
             },
-            "displayName": "IsRetracted",
-            "rid": "ri.KotobaDatom.isRetracted",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.KotobaDatom.ontologyVerificationState",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "txTimestamp": {
+          "publishedAt": {
             "dataType": {
               "type": "timestamp"
             },
-            "displayName": "TxTimestamp",
-            "rid": "ri.KotobaDatom.txTimestamp",
+            "displayName": "PublishedAt",
+            "rid": "ri.KotobaDatom.publishedAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.KotobaDatom.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "txId": {
+            "dataType": {
+              "type": "integer"
+            },
+            "displayName": "TxId",
+            "rid": "ri.KotobaDatom.txId",
             "status": {
               "type": "active"
             },
@@ -1151,12 +1275,12 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "valueString": {
+          "value": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "ValueString",
-            "rid": "ri.KotobaDatom.valueString",
+            "displayName": "Value",
+            "rid": "ri.KotobaDatom.value",
             "status": {
               "type": "active"
             },
@@ -1173,7 +1297,7 @@
     "MediaCorpus": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1190,12 +1314,21 @@
           "status": "ACTIVE"
         },
         {
-          "apiName": "processingDesk",
+          "apiName": "repositoryAnchor",
           "cardinality": "ONE",
-          "displayName": "processingDesk",
-          "foreignKeyPropertyApiName": "deskId",
-          "linkTypeRid": "ri.MediaDesk.desk-processes-corpus.MediaCorpus",
-          "objectTypeApiName": "MediaDesk",
+          "displayName": "repositoryAnchor",
+          "foreignKeyPropertyApiName": "repositoryAnchorId",
+          "linkTypeRid": "ri.gov.RepositoryAnchor.itonami-media-to-repository-anchor.MediaCorpus",
+          "objectTypeApiName": "gov.RepositoryAnchor",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "canonicalDomain",
+          "cardinality": "ONE",
+          "displayName": "canonicalDomain",
+          "foreignKeyPropertyApiName": "canonicalTargetId",
+          "linkTypeRid": "ri.oac.SekaiShushuDomain.itonami-media-to-canonical-parent.MediaCorpus",
+          "objectTypeApiName": "oac.SekaiShushuDomain",
           "status": "ACTIVE"
         }
       ],
@@ -1203,7 +1336,7 @@
         "aliases": [],
         "apiName": "MediaCorpus",
         "datasources": [],
-        "description": "A named corpus of media entities (characters, items, stages, games) sourced from external knowledge bases such as PokeAPI or Wikidata.",
+        "description": "A versioned collection of media entities sourced from external corpora (e.g. PokeAPI, Wikidata) and ingested via the kouryaku pipeline.",
         "displayName": "Media Corpus",
         "icon": {
           "color": "#2D72D2",
@@ -1213,6 +1346,18 @@
         "pluralDisplayName": "",
         "primaryKey": "corpusId",
         "properties": {
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.MediaCorpus.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "corpusId": {
             "dataType": {
               "type": "string"
@@ -1231,18 +1376,6 @@
             },
             "displayName": "CreatedAt",
             "rid": "ri.MediaCorpus.createdAt",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "deskId": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "DeskId",
-            "rid": "ri.MediaCorpus.deskId",
             "status": {
               "type": "active"
             },
@@ -1297,18 +1430,6 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "isActive": {
-            "dataType": {
-              "type": "boolean"
-            },
-            "displayName": "IsActive",
-            "rid": "ri.MediaCorpus.isActive",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
           "lastSyncedAt": {
             "dataType": {
               "type": "timestamp"
@@ -1321,12 +1442,48 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.MediaCorpus.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.MediaCorpus.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "sourceUrl": {
             "dataType": {
               "type": "string"
             },
             "displayName": "SourceUrl",
             "rid": "ri.MediaCorpus.sourceUrl",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "syncEnabled": {
+            "dataType": {
+              "type": "boolean"
+            },
+            "displayName": "SyncEnabled",
+            "rid": "ri.MediaCorpus.syncEnabled",
             "status": {
               "type": "active"
             },
@@ -1367,7 +1524,7 @@
     "MediaDesk": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1376,11 +1533,11 @@
       },
       "linkTypes": [
         {
-          "apiName": "processedCorpora",
+          "apiName": "processedEntities",
           "cardinality": "MANY",
-          "displayName": "processedCorpora",
-          "linkTypeRid": "ri.MediaDesk.desk-processes-corpus.MediaCorpus",
-          "objectTypeApiName": "MediaCorpus",
+          "displayName": "processedEntities",
+          "linkTypeRid": "ri.MediaDesk.desk-processes-entity.MediaEntity",
+          "objectTypeApiName": "MediaEntity",
           "status": "ACTIVE"
         }
       ],
@@ -1388,7 +1545,7 @@
         "aliases": [],
         "apiName": "MediaDesk",
         "datasources": [],
-        "description": "A Kotoba operator desk that orchestrates collection, scoring, and publishing workflows for media corpora.",
+        "description": "An orchestration unit (desk) that coordinates batch processing of media entities through the runMediaDesk action.",
         "displayName": "Media Desk",
         "icon": {
           "color": "#2D72D2",
@@ -1398,12 +1555,24 @@
         "pluralDisplayName": "",
         "primaryKey": "deskId",
         "properties": {
-          "actorDid": {
+          "batchSize": {
+            "dataType": {
+              "type": "integer"
+            },
+            "displayName": "BatchSize",
+            "rid": "ri.MediaDesk.batchSize",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "canonicalTargetId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "ActorDid",
-            "rid": "ri.MediaDesk.actorDid",
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.MediaDesk.canonicalTargetId",
             "status": {
               "type": "active"
             },
@@ -1434,12 +1603,12 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "deskName": {
+          "deskLabel": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "DeskName",
-            "rid": "ri.MediaDesk.deskName",
+            "displayName": "DeskLabel",
+            "rid": "ri.MediaDesk.deskLabel",
             "status": {
               "type": "active"
             },
@@ -1482,18 +1651,6 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "isEnabled": {
-            "dataType": {
-              "type": "boolean"
-            },
-            "displayName": "IsEnabled",
-            "rid": "ri.MediaDesk.isEnabled",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
           "lastRunAt": {
             "dataType": {
               "type": "timestamp"
@@ -1506,12 +1663,36 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "runCount": {
+          "ontologyVerificationState": {
             "dataType": {
-              "type": "integer"
+              "type": "string"
             },
-            "displayName": "RunCount",
-            "rid": "ri.MediaDesk.runCount",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.MediaDesk.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.MediaDesk.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "runCompleted": {
+            "dataType": {
+              "type": "boolean"
+            },
+            "displayName": "RunCompleted",
+            "rid": "ri.MediaDesk.runCompleted",
             "status": {
               "type": "active"
             },
@@ -1552,7 +1733,7 @@
     "MediaEntity": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1570,11 +1751,28 @@
           "status": "ACTIVE"
         },
         {
-          "apiName": "datoms",
+          "apiName": "classifiedEntities",
           "cardinality": "MANY",
-          "displayName": "datoms",
-          "linkTypeRid": "ri.MediaEntity.entity-has-datom.KotobaDatom",
+          "displayName": "classifiedEntities",
+          "linkTypeRid": "ri.MediaEntity.entity-classified-by-taxonomy.MediaTaxonomy",
+          "objectTypeApiName": "MediaTaxonomy",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "publishedDatoms",
+          "cardinality": "MANY",
+          "displayName": "publishedDatoms",
+          "linkTypeRid": "ri.MediaEntity.entity-published-as-datom.KotobaDatom",
           "objectTypeApiName": "KotobaDatom",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "processingDesk",
+          "cardinality": "ONE",
+          "displayName": "processingDesk",
+          "foreignKeyPropertyApiName": "deskId",
+          "linkTypeRid": "ri.MediaDesk.desk-processes-entity.MediaEntity",
+          "objectTypeApiName": "MediaDesk",
           "status": "ACTIVE"
         },
         {
@@ -1584,21 +1782,13 @@
           "linkTypeRid": "ri.MediaEntity.entity-linked-to-entity.MediaLink",
           "objectTypeApiName": "MediaLink",
           "status": "ACTIVE"
-        },
-        {
-          "apiName": "taxonomyNodes",
-          "cardinality": "MANY",
-          "displayName": "taxonomyNodes",
-          "linkTypeRid": "ri.MediaEntity.entity-classified-by-taxonomy.MediaTaxonomy",
-          "objectTypeApiName": "MediaTaxonomy",
-          "status": "ACTIVE"
         }
       ],
       "objectType": {
         "aliases": [],
         "apiName": "MediaEntity",
         "datasources": [],
-        "description": "A single media record (character, item, stage, or game) extracted from a corpus and represented as a Kotoba datom.",
+        "description": "A single classified media record (character, item, stage, game) within a corpus, scored and linked via Kotoba datoms.",
         "displayName": "Media Entity",
         "icon": {
           "color": "#2D72D2",
@@ -1608,6 +1798,30 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.MediaEntity.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "classification": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Classification",
+            "rid": "ri.MediaEntity.classification",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "corpusId": {
             "dataType": {
               "type": "string"
@@ -1626,6 +1840,18 @@
             },
             "displayName": "CreatedAt",
             "rid": "ri.MediaEntity.createdAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "deskId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "DeskId",
+            "rid": "ri.MediaEntity.deskId",
             "status": {
               "type": "active"
             },
@@ -1668,18 +1894,6 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "entityType": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "EntityType",
-            "rid": "ri.MediaEntity.entityType",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
           "executionMode": {
             "dataType": {
               "type": "string"
@@ -1716,24 +1930,36 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "scoreValue": {
+          "ontologyVerificationState": {
             "dataType": {
-              "type": "double"
+              "type": "string"
             },
-            "displayName": "ScoreValue",
-            "rid": "ri.MediaEntity.scoreValue",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.MediaEntity.ontologyVerificationState",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "taxonomyPath": {
+          "repositoryAnchorId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "TaxonomyPath",
-            "rid": "ri.MediaEntity.taxonomyPath",
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.MediaEntity.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "scoreValue": {
+            "dataType": {
+              "type": "double"
+            },
+            "displayName": "ScoreValue",
+            "rid": "ri.MediaEntity.scoreValue",
             "status": {
               "type": "active"
             },
@@ -1774,7 +2000,7 @@
     "MediaLink": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1796,7 +2022,7 @@
         "aliases": [],
         "apiName": "MediaLink",
         "datasources": [],
-        "description": "A cross-reference link between two media entities, used to model relationships such as evolution stages or item associations.",
+        "description": "A cross-corpus or cross-entity link record produced by the media/link.cljk module, connecting related media entities.",
         "displayName": "Media Link",
         "icon": {
           "color": "#2D72D2",
@@ -1806,6 +2032,18 @@
         "pluralDisplayName": "",
         "primaryKey": "linkId",
         "properties": {
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.MediaLink.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "confidence": {
             "dataType": {
               "type": "double"
@@ -1878,6 +2116,18 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
+          "isVerified": {
+            "dataType": {
+              "type": "boolean"
+            },
+            "displayName": "IsVerified",
+            "rid": "ri.MediaLink.isVerified",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "linkId": {
             "dataType": {
               "type": "string"
@@ -1902,24 +2152,24 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "sourceEntityId": {
+          "ontologyVerificationState": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "SourceEntityId",
-            "rid": "ri.MediaLink.sourceEntityId",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.MediaLink.ontologyVerificationState",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "targetEntityId": {
+          "repositoryAnchorId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "TargetEntityId",
-            "rid": "ri.MediaLink.targetEntityId",
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.MediaLink.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1960,7 +2210,7 @@
     "MediaTaxonomy": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1969,9 +2219,9 @@
       },
       "linkTypes": [
         {
-          "apiName": "classifiedEntity",
+          "apiName": "classifyingTaxonomy",
           "cardinality": "ONE",
-          "displayName": "classifiedEntity",
+          "displayName": "classifyingTaxonomy",
           "foreignKeyPropertyApiName": "entityId",
           "linkTypeRid": "ri.MediaEntity.entity-classified-by-taxonomy.MediaTaxonomy",
           "objectTypeApiName": "MediaEntity",
@@ -1982,7 +2232,7 @@
         "aliases": [],
         "apiName": "MediaTaxonomy",
         "datasources": [],
-        "description": "A hierarchical taxonomy node used to classify media entities within the Itonami media domain.",
+        "description": "A hierarchical classification scheme used to organize media entities by domain (e.g. game-type, rarity-tier).",
         "displayName": "Media Taxonomy",
         "icon": {
           "color": "#2D72D2",
@@ -1992,6 +2242,18 @@
         "pluralDisplayName": "",
         "primaryKey": "taxonomyId",
         "properties": {
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.MediaTaxonomy.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "createdAt": {
             "dataType": {
               "type": "timestamp"
@@ -2076,24 +2338,24 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "label": {
+          "ontologyVerificationState": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "Label",
-            "rid": "ri.MediaTaxonomy.label",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.MediaTaxonomy.ontologyVerificationState",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "parentNode": {
+          "repositoryAnchorId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "ParentNode",
-            "rid": "ri.MediaTaxonomy.parentNode",
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.MediaTaxonomy.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -2106,6 +2368,18 @@
             },
             "displayName": "TaxonomyId",
             "rid": "ri.MediaTaxonomy.taxonomyId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "taxonomyLabel": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "TaxonomyLabel",
+            "rid": "ri.MediaTaxonomy.taxonomyLabel",
             "status": {
               "type": "active"
             },
@@ -2142,54 +2416,176 @@
         "titleProperty": "taxonomyId"
       },
       "sharedPropertyTypeMapping": {}
+    },
+    "gov.RepositoryAnchor": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {},
+      "linkTypes": [
+        {
+          "apiName": "itonamiMediaGovernedRecords",
+          "cardinality": "MANY",
+          "displayName": "itonamiMediaGovernedRecords",
+          "linkTypeRid": "ri.gov.RepositoryAnchor.itonami-media-to-repository-anchor.MediaCorpus",
+          "objectTypeApiName": "MediaCorpus",
+          "status": "ACTIVE"
+        }
+      ],
+      "objectType": {
+        "aliases": [],
+        "apiName": "gov.RepositoryAnchor",
+        "datasources": [],
+        "displayName": "Repository Anchor",
+        "icon": {
+          "color": "#2D72D2",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "",
+        "primaryKey": "repoId",
+        "properties": {
+          "org": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Owned Organization",
+            "rid": "ri.gov.RepositoryAnchor.org",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repoId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Repository ID",
+            "rid": "ri.gov.RepositoryAnchor.repoId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "verificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Verification State",
+            "rid": "ri.gov.RepositoryAnchor.verificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          }
+        },
+        "rid": "ri.gov.RepositoryAnchor",
+        "status": "ACTIVE",
+        "titleProperty": "repoId"
+      },
+      "sharedPropertyTypeMapping": {}
+    },
+    "oac.SekaiShushuDomain": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {},
+      "linkTypes": [
+        {
+          "apiName": "itonamiMediaDomainItems",
+          "cardinality": "MANY",
+          "displayName": "itonamiMediaDomainItems",
+          "linkTypeRid": "ri.oac.SekaiShushuDomain.itonami-media-to-canonical-parent.MediaCorpus",
+          "objectTypeApiName": "MediaCorpus",
+          "status": "ACTIVE"
+        }
+      ],
+      "objectType": {
+        "aliases": [],
+        "apiName": "oac.SekaiShushuDomain",
+        "datasources": [],
+        "displayName": "Sekai Shushu Domain",
+        "icon": {
+          "color": "#2D72D2",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "",
+        "primaryKey": "domainId",
+        "properties": {
+          "canonicalCode": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Canonical Code",
+            "rid": "ri.oac.SekaiShushuDomain.canonicalCode",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "domainId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Canonical Parent ID",
+            "rid": "ri.oac.SekaiShushuDomain.domainId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          }
+        },
+        "rid": "ri.oac.SekaiShushuDomain",
+        "status": "ACTIVE",
+        "titleProperty": "domainId"
+      },
+      "sharedPropertyTypeMapping": {}
     }
   },
   "ontology": {
     "apiName": "cloudItonamiAppItonamiMedia",
-    "description": "Ontology for the Itonami media-link service that ingests, scores, and publishes game/character/item/stage corpora via Kotoba S-form datoms and ATProto XRPC surfaces.",
-    "displayName": "Itonami Media Link Ontology",
+    "description": "Governed ontology for the Itonami media pipeline: corpus ingestion, entity classification, taxonomy management, desk orchestration, and Kotoba datom publication.",
+    "displayName": "Itonami Media Ontology",
     "rid": "ri.ontology.main.ontology.cloud-itonami-app-itonami-media-v1"
   },
   "queryTypes": {},
   "sharedPropertyTypes": {
-    "egressPermitted": {
-      "apiName": "egressPermitted",
+    "gov.egressPermitted": {
+      "apiName": "gov.egressPermitted",
       "dataType": {
         "type": "boolean"
       },
-      "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-      "displayName": "Egress Permitted",
-      "rid": "ri.spt.egressPermitted",
+      "displayName": "gov.egressPermitted",
+      "rid": "ri.spt.gov.egressPermitted",
       "typeClasses": []
     },
-    "executionMode": {
-      "apiName": "executionMode",
+    "gov.executionMode": {
+      "apiName": "gov.executionMode",
       "dataType": {
         "type": "string"
       },
-      "description": "Palantir OSDK governed execution mode.",
-      "displayName": "Execution Mode",
-      "rid": "ri.spt.executionMode",
+      "displayName": "gov.executionMode",
+      "rid": "ri.spt.gov.executionMode",
       "typeClasses": []
     },
-    "governanceStatus": {
-      "apiName": "governanceStatus",
+    "gov.governanceStatus": {
+      "apiName": "gov.governanceStatus",
       "dataType": {
         "type": "string"
       },
-      "description": "Fail-closed OSDK governance state.",
-      "displayName": "Governance Status",
-      "rid": "ri.spt.governanceStatus",
+      "displayName": "gov.governanceStatus",
+      "rid": "ri.spt.gov.governanceStatus",
       "typeClasses": []
     },
-    "validationDigest": {
-      "apiName": "validationDigest",
+    "gov.validationDigest": {
+      "apiName": "gov.validationDigest",
       "dataType": {
         "type": "string"
       },
-      "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-      "displayName": "Validation Digest",
-      "rid": "ri.spt.validationDigest",
+      "displayName": "gov.validationDigest",
+      "rid": "ri.spt.gov.validationDigest",
       "typeClasses": []
     }
   },

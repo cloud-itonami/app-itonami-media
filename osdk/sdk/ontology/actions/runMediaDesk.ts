@@ -11,10 +11,16 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace runMediaDesk {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    actorDid: {
-      displayName: 'ActorDid';
+    batchSize: {
+      displayName: 'BatchSize';
       multiplicity: false;
       nullable: false;
+      type: 'integer';
+    };
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
       type: 'string';
     };
     createdAt: {
@@ -29,8 +35,8 @@ export namespace runMediaDesk {
       nullable: false;
       type: 'string';
     };
-    deskName: {
-      displayName: 'DeskName';
+    deskLabel: {
+      displayName: 'DeskLabel';
       multiplicity: false;
       nullable: false;
       type: 'string';
@@ -53,23 +59,29 @@ export namespace runMediaDesk {
       nullable: false;
       type: 'string';
     };
-    isEnabled: {
-      displayName: 'IsEnabled';
-      multiplicity: false;
-      nullable: true;
-      type: 'boolean';
-    };
     lastRunAt: {
       displayName: 'LastRunAt';
       multiplicity: false;
-      nullable: true;
+      nullable: false;
       type: 'timestamp';
     };
-    runCount: {
-      displayName: 'RunCount';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
-      nullable: false;
-      type: 'integer';
+      nullable: true;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    runCompleted: {
+      displayName: 'RunCompleted';
+      multiplicity: false;
+      nullable: true;
+      type: 'boolean';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -86,16 +98,18 @@ export namespace runMediaDesk {
   };
 
   /**
-   * Execute a desk run that orchestrates collection, scoring, and publishing for associated corpora.
+   * Executes a batch processing run across all entities assigned to the desk.
    */
   export interface Params {
-    readonly actorDid: ActionParam.PrimitiveType<'string'>;
+    readonly batchSize: ActionParam.PrimitiveType<'integer'>;
+
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly deskId: ActionParam.PrimitiveType<'string'>;
 
-    readonly deskName: ActionParam.PrimitiveType<'string'>;
+    readonly deskLabel: ActionParam.PrimitiveType<'string'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
@@ -103,11 +117,13 @@ export namespace runMediaDesk {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isEnabled?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly lastRunAt: ActionParam.PrimitiveType<'timestamp'>;
 
-    readonly lastRunAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly runCount: ActionParam.PrimitiveType<'integer'>;
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly runCompleted?: ActionParam.PrimitiveType<'boolean'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -117,7 +133,7 @@ export namespace runMediaDesk {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Execute a desk run that orchestrates collection, scoring, and publishing for associated corpora.
+     * Executes a batch processing run across all entities assigned to the desk.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: runMediaDesk.Params,
@@ -132,29 +148,31 @@ export namespace runMediaDesk {
 }
 
 /**
- * Execute a desk run that orchestrates collection, scoring, and publishing for associated corpora.
+ * Executes a batch processing run across all entities assigned to the desk.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"string">} actorDid
+ * @param {ActionParam.PrimitiveType<"integer">} batchSize
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"string">} deskId
- * @param {ActionParam.PrimitiveType<"string">} deskName
+ * @param {ActionParam.PrimitiveType<"string">} deskLabel
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} [isEnabled]
- * @param {ActionParam.PrimitiveType<"timestamp">} [lastRunAt]
- * @param {ActionParam.PrimitiveType<"integer">} runCount
+ * @param {ActionParam.PrimitiveType<"timestamp">} lastRunAt
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"boolean">} [runCompleted]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface runMediaDesk extends ActionDefinition<runMediaDesk.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'runMediaDesk';
-    description: 'Execute a desk run that orchestrates collection, scoring, and publishing for associated corpora.';
+    description: 'Executes a batch processing run across all entities assigned to the desk.';
     displayName: 'Run Media Desk';
     modifiedEntities: {
       MediaDesk: {

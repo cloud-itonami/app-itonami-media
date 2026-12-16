@@ -17,6 +17,7 @@ import type {
 
 export namespace MediaTaxonomy {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'depth'
     | 'egressPermitted'
@@ -24,17 +25,24 @@ export namespace MediaTaxonomy {
     | 'executionMode'
     | 'governanceStatus'
     | 'isActive'
-    | 'label'
-    | 'parentNode'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'taxonomyId'
+    | 'taxonomyLabel'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly classifiedEntity: $SingleLinkAccessor<MediaEntity>;
+    readonly classifyingTaxonomy: $SingleLinkAccessor<MediaEntity>;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -80,21 +88,27 @@ export namespace MediaTaxonomy {
     /**
      *   property status: active
      *
-     *   display name: 'Label'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly label: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'ParentNode'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly parentNode: $PropType['string'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
      *   display name: 'TaxonomyId'
      */
     readonly taxonomyId: $PropType['string'];
+    /**
+     *   property status: active
+     *
+     *   display name: 'TaxonomyLabel'
+     */
+    readonly taxonomyLabel: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -137,7 +151,7 @@ export interface MediaTaxonomy extends $ObjectTypeDefinition {
     strictProps: MediaTaxonomy.StrictProps;
     requiredProps: 'taxonomyId';
     apiName: 'MediaTaxonomy';
-    description: 'A hierarchical taxonomy node used to classify media entities within the Itonami media domain.';
+    description: 'A hierarchical classification scheme used to organize media entities by domain (e.g. game-type, rarity-tier).';
     displayName: 'Media Taxonomy';
     icon: {
       type: 'blueprint';
@@ -146,18 +160,24 @@ export interface MediaTaxonomy extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      classifiedEntity: $ObjectMetadata.Link<MediaEntity, false>;
+      classifyingTaxonomy: $ObjectMetadata.Link<MediaEntity, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'taxonomyId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -203,21 +223,27 @@ export interface MediaTaxonomy extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'Label'
+       *   display name: 'OntologyVerificationState'
        */
-      label: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ParentNode'
+       *   display name: 'RepositoryAnchorId'
        */
-      parentNode: $PropertyDef<'string', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
        *   display name: 'TaxonomyId'
        */
       taxonomyId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'TaxonomyLabel'
+       */
+      taxonomyLabel: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

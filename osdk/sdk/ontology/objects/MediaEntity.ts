@@ -2,9 +2,10 @@ import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { MediaCorpus } from './MediaCorpus.js';
-import type { KotobaDatom } from './KotobaDatom.js';
-import type { MediaLink } from './MediaLink.js';
 import type { MediaTaxonomy } from './MediaTaxonomy.js';
+import type { KotobaDatom } from './KotobaDatom.js';
+import type { MediaDesk } from './MediaDesk.js';
+import type { MediaLink } from './MediaLink.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -20,28 +21,44 @@ import type {
 
 export namespace MediaEntity {
   export type PropertyKeys =
+    | 'canonicalTargetId'
+    | 'classification'
     | 'corpusId'
     | 'createdAt'
+    | 'deskId'
     | 'displayName'
     | 'egressPermitted'
     | 'entityId'
-    | 'entityType'
     | 'executionMode'
     | 'governanceStatus'
     | 'isPublished'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'scoreValue'
-    | 'taxonomyPath'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
+    readonly classifiedEntities: MediaTaxonomy.ObjectSet;
     readonly containingCorpus: $SingleLinkAccessor<MediaCorpus>;
-    readonly datoms: KotobaDatom.ObjectSet;
     readonly outgoingLinks: MediaLink.ObjectSet;
-    readonly taxonomyNodes: MediaTaxonomy.ObjectSet;
+    readonly processingDesk: $SingleLinkAccessor<MediaDesk>;
+    readonly publishedDatoms: KotobaDatom.ObjectSet;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'Classification'
+     */
+    readonly classification: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -54,6 +71,12 @@ export namespace MediaEntity {
      *   display name: 'CreatedAt'
      */
     readonly createdAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'DeskId'
+     */
+    readonly deskId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -75,12 +98,6 @@ export namespace MediaEntity {
     /**
      *   property status: active
      *
-     *   display name: 'EntityType'
-     */
-    readonly entityType: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
      *   display name: 'ExecutionMode'
      */
     readonly executionMode: $PropType['string'] | undefined;
@@ -99,15 +116,21 @@ export namespace MediaEntity {
     /**
      *   property status: active
      *
-     *   display name: 'ScoreValue'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly scoreValue: $PropType['double'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'TaxonomyPath'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly taxonomyPath: $PropType['string'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ScoreValue'
+     */
+    readonly scoreValue: $PropType['double'] | undefined;
     /**
      *   property status: active
      *
@@ -150,7 +173,7 @@ export interface MediaEntity extends $ObjectTypeDefinition {
     strictProps: MediaEntity.StrictProps;
     requiredProps: 'entityId';
     apiName: 'MediaEntity';
-    description: 'A single media record (character, item, stage, or game) extracted from a corpus and represented as a Kotoba datom.';
+    description: 'A single classified media record (character, item, stage, game) within a corpus, scored and linked via Kotoba datoms.';
     displayName: 'Media Entity';
     icon: {
       type: 'blueprint';
@@ -159,21 +182,34 @@ export interface MediaEntity extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
+      classifiedEntities: $ObjectMetadata.Link<MediaTaxonomy, true>;
       containingCorpus: $ObjectMetadata.Link<MediaCorpus, false>;
-      datoms: $ObjectMetadata.Link<KotobaDatom, true>;
       outgoingLinks: $ObjectMetadata.Link<MediaLink, true>;
-      taxonomyNodes: $ObjectMetadata.Link<MediaTaxonomy, true>;
+      processingDesk: $ObjectMetadata.Link<MediaDesk, false>;
+      publishedDatoms: $ObjectMetadata.Link<KotobaDatom, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'Classification'
+       */
+      classification: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -186,6 +222,12 @@ export interface MediaEntity extends $ObjectTypeDefinition {
        *   display name: 'CreatedAt'
        */
       createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'DeskId'
+       */
+      deskId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -207,12 +249,6 @@ export interface MediaEntity extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'EntityType'
-       */
-      entityType: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'ExecutionMode'
        */
       executionMode: $PropertyDef<'string', 'nullable', 'single'>;
@@ -231,15 +267,21 @@ export interface MediaEntity extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'ScoreValue'
+       *   display name: 'OntologyVerificationState'
        */
-      scoreValue: $PropertyDef<'double', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'TaxonomyPath'
+       *   display name: 'RepositoryAnchorId'
        */
-      taxonomyPath: $PropertyDef<'string', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ScoreValue'
+       */
+      scoreValue: $PropertyDef<'double', 'nullable', 'single'>;
       /**
        *   property status: active
        *

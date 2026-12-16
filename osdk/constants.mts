@@ -1,11 +1,33 @@
 export const REPO_FULL_NAME = "cloud-itonami/app-itonami-media" as const;
 export const ONTOLOGY_RID = "ri.ontology.main.ontology.cloud-itonami-app-itonami-media-v1" as const;
-export const ONTOLOGY_NAMESPACE = "cloud.itonami.itonamimedialink" as const;
+export const ONTOLOGY_NAMESPACE = "cloud.itonami.itonamimedia" as const;
 export const ONTOLOGY_API_NAME = "cloudItonamiAppItonamiMedia" as const;
-export const ONTOLOGY_DISPLAY_NAME = "Itonami Media Link Ontology" as const;
-export const ONTOLOGY_SUMMARY = "Ontology for the Itonami media-link service that ingests, scores, and publishes game/character/item/stage corpora via Kotoba S-form datoms and ATProto XRPC surfaces." as const;
-export const INTERFACE_API_NAME = "DomainGovernedArtifact" as const;
-export const SDK_PACKAGE_NAME = "@itonami/itonami-media-link-osdk/1" as const;
+export const ONTOLOGY_DISPLAY_NAME = "Itonami Media Ontology" as const;
+export const ONTOLOGY_SUMMARY = "Governed ontology for the Itonami media pipeline: corpus ingestion, entity classification, taxonomy management, desk orchestration, and Kotoba datom publication." as const;
+export const INTERFACE_API_NAME = "gov.DomainGovernedArtifact" as const;
+export const CROSS_ONTOLOGY_MODE = true as const;
+export const ONTOLOGY_VERIFICATION_STATE = "hypothesis" as const;
+export const CANONICAL_PARENT_OBJECT = "oac.SekaiShushuDomain" as const;
+export const CANONICAL_PARENT_INTERFACE = "gov.DomainGovernedArtifact" as const;
+export const IMPORTED_ONTOLOGY_REFS = ["west-manifest.governance-core (gov.DomainGovernedArtifact, gov.RepositoryAnchor)","itonami.oac.keisan.shushu (oac.SekaiShushuDomain)"] as const;
+export const CROSS_ONTOLOGY_LINKS = [
+  {
+    "apiName": "itonamiMediaToRepositoryAnchor",
+    "fromObject": "MediaCorpus",
+    "targetObject": "gov.RepositoryAnchor",
+    "targetOntology": "west-manifest.governance-core",
+    "foreignKey": "repositoryAnchorId"
+  },
+  {
+    "apiName": "itonamiMediaToCanonicalParent",
+    "fromObject": "MediaCorpus",
+    "targetObject": "oac.SekaiShushuDomain",
+    "targetOntology": "itonami.oac.keisan.shushu",
+    "foreignKey": "canonicalTargetId"
+  }
+] as const;
+export const MD_DOCS_INDEXED = 4 as const;
+export const SDK_PACKAGE_NAME = "@itonami/itonami-media-osdk/1" as const;
 export const GREEN_CROSS_ADR = "ADR-2608130100" as const;
 export const CREDENTIAL_CARDS_ADR = "ADR-0093" as const;
 export const RESERVED_YATAVERSE_PORT = 8788 as const;
@@ -19,15 +41,19 @@ export type GovernanceStatus = (typeof GOVERNANCE_STATUSES)[number];
 export const OBJECT_TYPE_PRIMARY_KEYS = {
   "MediaCorpus": "corpusId",
   "MediaEntity": "entityId",
-  "KotobaDatom": "datomId",
-  "MediaLink": "linkId",
+  "MediaTaxonomy": "taxonomyId",
   "MediaDesk": "deskId",
-  "MediaTaxonomy": "taxonomyId"
+  "KotobaDatom": "datomId",
+  "MediaLink": "linkId"
 } as const;
 export const ACTION_BINDINGS = {
   "sync-media-corpus": {
     "objectType": "MediaCorpus",
     "primaryKey": "corpusId"
+  },
+  "classify-media-entity": {
+    "objectType": "MediaEntity",
+    "primaryKey": "entityId"
   },
   "score-media-entity": {
     "objectType": "MediaEntity",
@@ -40,10 +66,6 @@ export const ACTION_BINDINGS = {
   "run-media-desk": {
     "objectType": "MediaDesk",
     "primaryKey": "deskId"
-  },
-  "classify-media-entity": {
-    "objectType": "MediaEntity",
-    "primaryKey": "entityId"
   }
 } as const;
 export type ActionApiName = keyof typeof ACTION_BINDINGS;
