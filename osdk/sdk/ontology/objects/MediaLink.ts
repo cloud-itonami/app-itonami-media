@@ -17,16 +17,18 @@ import type {
 
 export namespace MediaLink {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'confidence'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
+    | 'isVerified'
     | 'linkId'
     | 'linkType'
-    | 'sourceEntityId'
-    | 'targetEntityId'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest';
 
@@ -35,6 +37,12 @@ export namespace MediaLink {
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -74,6 +82,12 @@ export namespace MediaLink {
     /**
      *   property status: active
      *
+     *   display name: 'IsVerified'
+     */
+    readonly isVerified: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'LinkId'
      */
     readonly linkId: $PropType['string'];
@@ -86,15 +100,15 @@ export namespace MediaLink {
     /**
      *   property status: active
      *
-     *   display name: 'SourceEntityId'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly sourceEntityId: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'TargetEntityId'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly targetEntityId: $PropType['string'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -137,7 +151,7 @@ export interface MediaLink extends $ObjectTypeDefinition {
     strictProps: MediaLink.StrictProps;
     requiredProps: 'linkId';
     apiName: 'MediaLink';
-    description: 'A cross-reference link between two media entities, used to model relationships such as evolution stages or item associations.';
+    description: 'A cross-corpus or cross-entity link record produced by the media/link.cljk module, connecting related media entities.';
     displayName: 'Media Link';
     icon: {
       type: 'blueprint';
@@ -146,10 +160,10 @@ export interface MediaLink extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
       linkedEntity: $ObjectMetadata.Link<MediaEntity, false>;
@@ -158,6 +172,12 @@ export interface MediaLink extends $ObjectTypeDefinition {
     primaryKeyApiName: 'linkId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -197,6 +217,12 @@ export interface MediaLink extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'IsVerified'
+       */
+      isVerified: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'LinkId'
        */
       linkId: $PropertyDef<'string', 'non-nullable', 'single'>;
@@ -209,15 +235,15 @@ export interface MediaLink extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'SourceEntityId'
+       *   display name: 'OntologyVerificationState'
        */
-      sourceEntityId: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'TargetEntityId'
+       *   display name: 'RepositoryAnchorId'
        */
-      targetEntityId: $PropertyDef<'string', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

@@ -1,7 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { MediaCorpus } from './MediaCorpus.js';
+import type { MediaEntity } from './MediaEntity.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -17,30 +17,38 @@ import type {
 
 export namespace MediaDesk {
   export type PropertyKeys =
-    | 'actorDid'
+    | 'batchSize'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'deskId'
-    | 'deskName'
+    | 'deskLabel'
     | 'egressPermitted'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isEnabled'
     | 'lastRunAt'
-    | 'runCount'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'runCompleted'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly processedCorpora: MediaCorpus.ObjectSet;
+    readonly processedEntities: MediaEntity.ObjectSet;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'ActorDid'
+     *   display name: 'BatchSize'
      */
-    readonly actorDid: $PropType['string'] | undefined;
+    readonly batchSize: $PropType['integer'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -56,9 +64,9 @@ export namespace MediaDesk {
     /**
      *   property status: active
      *
-     *   display name: 'DeskName'
+     *   display name: 'DeskLabel'
      */
-    readonly deskName: $PropType['string'] | undefined;
+    readonly deskLabel: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -80,21 +88,27 @@ export namespace MediaDesk {
     /**
      *   property status: active
      *
-     *   display name: 'IsEnabled'
-     */
-    readonly isEnabled: $PropType['boolean'] | undefined;
-    /**
-     *   property status: active
-     *
      *   display name: 'LastRunAt'
      */
     readonly lastRunAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'RunCount'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly runCount: $PropType['integer'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RunCompleted'
+     */
+    readonly runCompleted: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
@@ -137,7 +151,7 @@ export interface MediaDesk extends $ObjectTypeDefinition {
     strictProps: MediaDesk.StrictProps;
     requiredProps: 'deskId';
     apiName: 'MediaDesk';
-    description: 'A Kotoba operator desk that orchestrates collection, scoring, and publishing workflows for media corpora.';
+    description: 'An orchestration unit (desk) that coordinates batch processing of media entities through the runMediaDesk action.';
     displayName: 'Media Desk';
     icon: {
       type: 'blueprint';
@@ -146,13 +160,13 @@ export interface MediaDesk extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      processedCorpora: $ObjectMetadata.Link<MediaCorpus, true>;
+      processedEntities: $ObjectMetadata.Link<MediaEntity, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'deskId';
@@ -161,9 +175,15 @@ export interface MediaDesk extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'ActorDid'
+       *   display name: 'BatchSize'
        */
-      actorDid: $PropertyDef<'string', 'nullable', 'single'>;
+      batchSize: $PropertyDef<'integer', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -179,9 +199,9 @@ export interface MediaDesk extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'DeskName'
+       *   display name: 'DeskLabel'
        */
-      deskName: $PropertyDef<'string', 'nullable', 'single'>;
+      deskLabel: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -203,21 +223,27 @@ export interface MediaDesk extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsEnabled'
-       */
-      isEnabled: $PropertyDef<'boolean', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'LastRunAt'
        */
       lastRunAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'RunCount'
+       *   display name: 'OntologyVerificationState'
        */
-      runCount: $PropertyDef<'integer', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RunCompleted'
+       */
+      runCompleted: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *

@@ -17,19 +17,21 @@ import type {
 
 export namespace KotobaDatom {
   export type PropertyKeys =
-    | 'attributeRef'
+    | 'attribute'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'datomId'
     | 'egressPermitted'
     | 'entityId'
-    | 'entityRef'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isRetracted'
-    | 'txTimestamp'
+    | 'ontologyVerificationState'
+    | 'publishedAt'
+    | 'repositoryAnchorId'
+    | 'txId'
     | 'updatedAt'
     | 'validationDigest'
-    | 'valueString';
+    | 'value';
 
   export interface Links {
     readonly sourceEntity: $SingleLinkAccessor<MediaEntity>;
@@ -39,9 +41,15 @@ export namespace KotobaDatom {
     /**
      *   property status: active
      *
-     *   display name: 'AttributeRef'
+     *   display name: 'Attribute'
      */
-    readonly attributeRef: $PropType['string'] | undefined;
+    readonly attribute: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -69,12 +77,6 @@ export namespace KotobaDatom {
     /**
      *   property status: active
      *
-     *   display name: 'EntityRef'
-     */
-    readonly entityRef: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
      *   display name: 'ExecutionMode'
      */
     readonly executionMode: $PropType['string'] | undefined;
@@ -87,15 +89,27 @@ export namespace KotobaDatom {
     /**
      *   property status: active
      *
-     *   display name: 'IsRetracted'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly isRetracted: $PropType['boolean'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'TxTimestamp'
+     *   display name: 'PublishedAt'
      */
-    readonly txTimestamp: $PropType['timestamp'] | undefined;
+    readonly publishedAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'TxId'
+     */
+    readonly txId: $PropType['integer'] | undefined;
     /**
      *   property status: active
      *
@@ -111,9 +125,9 @@ export namespace KotobaDatom {
     /**
      *   property status: active
      *
-     *   display name: 'ValueString'
+     *   display name: 'Value'
      */
-    readonly valueString: $PropType['string'] | undefined;
+    readonly value: $PropType['string'] | undefined;
   }
   export type StrictProps = Props;
 
@@ -144,7 +158,7 @@ export interface KotobaDatom extends $ObjectTypeDefinition {
     strictProps: KotobaDatom.StrictProps;
     requiredProps: 'datomId';
     apiName: 'KotobaDatom';
-    description: 'A single datom (e, a, v, tx) emitted by the media service into the Kotoba S-form datomic surface for graph persistence.';
+    description: 'A published Datomic-style fact (datom) in the Kotoba S-form, representing a governed assertion about a media entity.';
     displayName: 'Kotoba Datom';
     icon: {
       type: 'blueprint';
@@ -153,10 +167,10 @@ export interface KotobaDatom extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
       sourceEntity: $ObjectMetadata.Link<MediaEntity, false>;
@@ -168,9 +182,15 @@ export interface KotobaDatom extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'AttributeRef'
+       *   display name: 'Attribute'
        */
-      attributeRef: $PropertyDef<'string', 'nullable', 'single'>;
+      attribute: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -198,12 +218,6 @@ export interface KotobaDatom extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'EntityRef'
-       */
-      entityRef: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'ExecutionMode'
        */
       executionMode: $PropertyDef<'string', 'nullable', 'single'>;
@@ -216,15 +230,27 @@ export interface KotobaDatom extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsRetracted'
+       *   display name: 'OntologyVerificationState'
        */
-      isRetracted: $PropertyDef<'boolean', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'TxTimestamp'
+       *   display name: 'PublishedAt'
        */
-      txTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      publishedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'TxId'
+       */
+      txId: $PropertyDef<'integer', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -240,9 +266,9 @@ export interface KotobaDatom extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'ValueString'
+       *   display name: 'Value'
        */
-      valueString: $PropertyDef<'string', 'nullable', 'single'>;
+      value: $PropertyDef<'string', 'nullable', 'single'>;
     };
     rid: 'ri.KotobaDatom';
     status: 'ACTIVE';

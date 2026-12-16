@@ -1,9 +1,12 @@
 import {
+  type InterfaceType,
+  type ObjectType,
+  OntologyEntityTypeEnum,
   defineCreateObjectAction,
-  defineInterface,
   defineLink,
   defineObject,
-  defineSharedPropertyType,
+  importOntologyEntity,
+  importSharedPropertyType,
 } from "@osdk/maker";
 
 const str = () => ({ type: "string" as const });
@@ -31,51 +34,92 @@ const reqChoice = (values: readonly string[]) => ({
   allowedValues: oneOf(values),
 });
 
-export const sptValidationDigest = defineSharedPropertyType({
+// Canonical SharedPropertyTypes imported from com-junkawasaki/west-manifest governance-core (zero local duplication)
+export const sptValidationDigest = importSharedPropertyType({
   apiName: "validationDigest",
-  displayName: "Validation Digest",
-  type: "string",
-  description: "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptExecutionMode = defineSharedPropertyType({
+export const sptExecutionMode = importSharedPropertyType({
   apiName: "executionMode",
-  displayName: "Execution Mode",
-  type: "string",
-  description: "Palantir OSDK governed execution mode.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptEgressPermitted = defineSharedPropertyType({
+export const sptEgressPermitted = importSharedPropertyType({
   apiName: "egressPermitted",
-  displayName: "Egress Permitted",
-  type: "boolean",
-  description: "Green-Cross ADR-2608130100 egress posture (false by default).",
+  packageName: "gov",
+  typeHint: "boolean",
 });
-export const sptGovernanceStatus = defineSharedPropertyType({
+export const sptGovernanceStatus = importSharedPropertyType({
   apiName: "governanceStatus",
-  displayName: "Governance Status",
-  type: "string",
-  description: "Fail-closed OSDK governance state.",
+  packageName: "gov",
+  typeHint: "string",
 });
 
-export const domainGovernedArtifact = defineInterface({
-  apiName: "DomainGovernedArtifact",
-  displayName: "DomainGovernedArtifact",
-  description: "Common governed interface for cloud-itonami/app-itonami-media under ADR-2608130100 and ADR-0093.",
-  properties: {
-    validationDigest: sptValidationDigest,
-    executionMode: sptExecutionMode,
-    egressPermitted: sptEgressPermitted,
-    governanceStatus: sptGovernanceStatus,
+// Canonical InterfaceType imported from west-manifest.governance-core
+export const extDomainGovernedArtifact = {
+  __type: OntologyEntityTypeEnum.INTERFACE_TYPE,
+  apiName: "gov.DomainGovernedArtifact",
+  displayMetadata: {
+    displayName: "DomainGovernedArtifact",
+    description: "Canonical governed artifact interface imported from west-manifest governance-core.",
   },
-});
+  status: { type: "active" as const },
+  extendsInterfaces: [],
+  links: [],
+  propertiesV2: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+  propertiesV3: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+} as const;
+importOntologyEntity(extDomainGovernedArtifact as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+// Canonical parent ObjectTypes imported for cross-ontology defineLink
+export const extRepositoryAnchor = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "gov.RepositoryAnchor",
+  displayName: "Repository Anchor",
+  pluralDisplayName: "Repository Anchors",
+  primaryKeyPropertyApiName: "repoId",
+  titlePropertyApiName: "repoId",
+  properties: [
+    { apiName: "repoId", type: "string", displayName: "Repository ID" },
+    { apiName: "org", type: "string", displayName: "Owned Organization" },
+    { apiName: "verificationState", type: "string", displayName: "Verification State" },
+  ],
+} as const;
+importOntologyEntity(extRepositoryAnchor as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+export const extCanonicalParent = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "oac.SekaiShushuDomain",
+  displayName: "Sekai Shushu Domain",
+  pluralDisplayName: "Sekai Shushu Domains",
+  primaryKeyPropertyApiName: "domainId",
+  titlePropertyApiName: "domainId",
+  properties: [
+    { apiName: "domainId", type: "string", displayName: "Canonical Parent ID" },
+    { apiName: "canonicalCode", type: "string", displayName: "Canonical Code" },
+  ],
+} as const;
+importOntologyEntity(extCanonicalParent as unknown as Parameters<typeof importOntologyEntity>[0]);
 
 const interfaceMapping = [
   {
-    implements: domainGovernedArtifact,
+    implements: extDomainGovernedArtifact as unknown as InterfaceType,
     propertyMapping: [
-      { interfaceProperty: "validationDigest", mapsTo: "validationDigest" },
-      { interfaceProperty: "executionMode", mapsTo: "executionMode" },
-      { interfaceProperty: "egressPermitted", mapsTo: "egressPermitted" },
-      { interfaceProperty: "governanceStatus", mapsTo: "governanceStatus" },
+      { interfaceProperty: "gov.validationDigest", mapsTo: "validationDigest" },
+      { interfaceProperty: "gov.executionMode", mapsTo: "executionMode" },
+      { interfaceProperty: "gov.egressPermitted", mapsTo: "egressPermitted" },
+      { interfaceProperty: "gov.governanceStatus", mapsTo: "governanceStatus" },
     ],
   },
 ];
@@ -84,7 +128,7 @@ export const objMediaCorpus = defineObject({
   apiName: "MediaCorpus",
   displayName: "Media Corpus",
   pluralDisplayName: "Media Corpuses",
-  description: "A named corpus of media entities (characters, items, stages, games) sourced from external knowledge bases such as PokeAPI or Wikidata.",
+  description: "A versioned collection of media entities sourced from external corpora (e.g. PokeAPI, Wikidata) and ingested via the kouryaku pipeline.",
   primaryKeyPropertyApiName: "corpusId",
   titlePropertyApiName: "corpusId",
   implementsInterfaces: interfaceMapping,
@@ -93,12 +137,14 @@ export const objMediaCorpus = defineObject({
     sourceUrl: str(),
     entityCount: int(),
     lastSyncedAt: ts(),
-    isActive: bool(),
-    deskId: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    syncEnabled: bool(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -108,95 +154,25 @@ export const objMediaEntity = defineObject({
   apiName: "MediaEntity",
   displayName: "Media Entity",
   pluralDisplayName: "Media Entitys",
-  description: "A single media record (character, item, stage, or game) extracted from a corpus and represented as a Kotoba datom.",
+  description: "A single classified media record (character, item, stage, game) within a corpus, scored and linked via Kotoba datoms.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    entityType: str(),
     displayName: str(),
+    classification: str(),
     scoreValue: dbl(),
-    taxonomyPath: str(),
     isPublished: bool(),
     corpusId: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const objKotobaDatom = defineObject({
-  apiName: "KotobaDatom",
-  displayName: "Kotoba Datom",
-  pluralDisplayName: "Kotoba Datoms",
-  description: "A single datom (e, a, v, tx) emitted by the media service into the Kotoba S-form datomic surface for graph persistence.",
-  primaryKeyPropertyApiName: "datomId",
-  titlePropertyApiName: "datomId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    datomId: str(),
-    entityRef: str(),
-    attributeRef: str(),
-    valueString: str(),
-    txTimestamp: ts(),
-    isRetracted: bool(),
-    entityId: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const objMediaLink = defineObject({
-  apiName: "MediaLink",
-  displayName: "Media Link",
-  pluralDisplayName: "Media Links",
-  description: "A cross-reference link between two media entities, used to model relationships such as evolution stages or item associations.",
-  primaryKeyPropertyApiName: "linkId",
-  titlePropertyApiName: "linkId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    linkId: str(),
-    sourceEntityId: str(),
-    targetEntityId: str(),
-    linkType: str(),
-    confidence: dbl(),
-    entityId: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const objMediaDesk = defineObject({
-  apiName: "MediaDesk",
-  displayName: "Media Desk",
-  pluralDisplayName: "Media Desks",
-  description: "A Kotoba operator desk that orchestrates collection, scoring, and publishing workflows for media corpora.",
-  primaryKeyPropertyApiName: "deskId",
-  titlePropertyApiName: "deskId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
     deskId: str(),
-    deskName: str(),
-    actorDid: str(),
-    runCount: int(),
-    lastRunAt: ts(),
-    isEnabled: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -206,21 +182,102 @@ export const objMediaTaxonomy = defineObject({
   apiName: "MediaTaxonomy",
   displayName: "Media Taxonomy",
   pluralDisplayName: "Media Taxonomys",
-  description: "A hierarchical taxonomy node used to classify media entities within the Itonami media domain.",
+  description: "A hierarchical classification scheme used to organize media entities by domain (e.g. game-type, rarity-tier).",
   primaryKeyPropertyApiName: "taxonomyId",
   titlePropertyApiName: "taxonomyId",
   implementsInterfaces: interfaceMapping,
   properties: {
     taxonomyId: str(),
-    parentNode: str(),
-    label: str(),
+    taxonomyLabel: str(),
     depth: int(),
     isActive: bool(),
     entityId: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
+  },
+});
+
+export const objMediaDesk = defineObject({
+  apiName: "MediaDesk",
+  displayName: "Media Desk",
+  pluralDisplayName: "Media Desks",
+  description: "An orchestration unit (desk) that coordinates batch processing of media entities through the runMediaDesk action.",
+  primaryKeyPropertyApiName: "deskId",
+  titlePropertyApiName: "deskId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    deskId: str(),
+    deskLabel: str(),
+    batchSize: int(),
+    lastRunAt: ts(),
+    runCompleted: bool(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
+  },
+});
+
+export const objKotobaDatom = defineObject({
+  apiName: "KotobaDatom",
+  displayName: "Kotoba Datom",
+  pluralDisplayName: "Kotoba Datoms",
+  description: "A published Datomic-style fact (datom) in the Kotoba S-form, representing a governed assertion about a media entity.",
+  primaryKeyPropertyApiName: "datomId",
+  titlePropertyApiName: "datomId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    datomId: str(),
+    attribute: str(),
+    value: str(),
+    txId: int(),
+    publishedAt: ts(),
+    entityId: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
+  },
+});
+
+export const objMediaLink = defineObject({
+  apiName: "MediaLink",
+  displayName: "Media Link",
+  pluralDisplayName: "Media Links",
+  description: "A cross-corpus or cross-entity link record produced by the media/link.cljk module, connecting related media entities.",
+  primaryKeyPropertyApiName: "linkId",
+  titlePropertyApiName: "linkId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    linkId: str(),
+    linkType: str(),
+    confidence: dbl(),
+    isVerified: bool(),
+    entityId: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -249,14 +306,37 @@ export const linkCorpusContainsEntity = defineLink({
   manyForeignKeyProperty: "corpusId",
 });
 
-export const linkEntityHasDatom = defineLink({
-  apiName: "entityHasDatom",
+export const linkEntityClassifiedByTaxonomy = defineLink({
+  apiName: "entityClassifiedByTaxonomy",
   one: {
     object: objMediaEntity,
     metadata: {
-      apiName: "datoms",
-      displayName: "datoms",
-      pluralDisplayName: "datoms",
+      apiName: "classifiedEntities",
+      displayName: "classifiedEntities",
+      pluralDisplayName: "classifiedEntities",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objMediaTaxonomy,
+    metadata: {
+      apiName: "classifyingTaxonomy",
+      displayName: "classifyingTaxonomy",
+      pluralDisplayName: "classifyingTaxonomy",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "entityId",
+});
+
+export const linkEntityPublishedAsDatom = defineLink({
+  apiName: "entityPublishedAsDatom",
+  one: {
+    object: objMediaEntity,
+    metadata: {
+      apiName: "publishedDatoms",
+      displayName: "publishedDatoms",
+      pluralDisplayName: "publishedDatoms",
       visibility: "NORMAL",
     },
   },
@@ -270,6 +350,29 @@ export const linkEntityHasDatom = defineLink({
     },
   },
   manyForeignKeyProperty: "entityId",
+});
+
+export const linkDeskProcessesEntity = defineLink({
+  apiName: "deskProcessesEntity",
+  one: {
+    object: objMediaDesk,
+    metadata: {
+      apiName: "processedEntities",
+      displayName: "processedEntities",
+      pluralDisplayName: "processedEntities",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objMediaEntity,
+    metadata: {
+      apiName: "processingDesk",
+      displayName: "processingDesk",
+      pluralDisplayName: "processingDesk",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "deskId",
 });
 
 export const linkEntityLinkedToEntity = defineLink({
@@ -295,57 +398,57 @@ export const linkEntityLinkedToEntity = defineLink({
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkDeskProcessesCorpus = defineLink({
-  apiName: "deskProcessesCorpus",
+export const linkToRepositoryAnchor = defineLink({
+  apiName: "itonamiMediaToRepositoryAnchor",
   one: {
-    object: objMediaDesk,
+    object: extRepositoryAnchor as unknown as ObjectType,
     metadata: {
-      apiName: "processedCorpora",
-      displayName: "processedCorpora",
-      pluralDisplayName: "processedCorpora",
+      apiName: "itonamiMediaGovernedRecords",
+      displayName: "itonamiMediaGovernedRecords",
+      pluralDisplayName: "itonamiMediaGovernedRecords",
       visibility: "NORMAL",
     },
   },
   toMany: {
     object: objMediaCorpus,
     metadata: {
-      apiName: "processingDesk",
-      displayName: "processingDesk",
-      pluralDisplayName: "processingDesk",
+      apiName: "repositoryAnchor",
+      displayName: "repositoryAnchor",
+      pluralDisplayName: "repositoryAnchor",
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "deskId",
+  manyForeignKeyProperty: "repositoryAnchorId",
 });
 
-export const linkEntityClassifiedByTaxonomy = defineLink({
-  apiName: "entityClassifiedByTaxonomy",
+export const linkToCanonicalParent = defineLink({
+  apiName: "itonamiMediaToCanonicalParent",
   one: {
-    object: objMediaEntity,
+    object: extCanonicalParent as unknown as ObjectType,
     metadata: {
-      apiName: "taxonomyNodes",
-      displayName: "taxonomyNodes",
-      pluralDisplayName: "taxonomyNodes",
+      apiName: "itonamiMediaDomainItems",
+      displayName: "itonamiMediaDomainItems",
+      pluralDisplayName: "itonamiMediaDomainItems",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objMediaTaxonomy,
+    object: objMediaCorpus,
     metadata: {
-      apiName: "classifiedEntity",
-      displayName: "classifiedEntity",
-      pluralDisplayName: "classifiedEntity",
+      apiName: "canonicalDomain",
+      displayName: "canonicalDomain",
+      pluralDisplayName: "canonicalDomain",
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "entityId",
+  manyForeignKeyProperty: "canonicalTargetId",
 });
 
 export const actionSyncMediaCorpus = defineCreateObjectAction({
   objectType: objMediaCorpus,
   apiName: "sync-media-corpus",
   displayName: "Sync Media Corpus",
-  description: "Trigger a synchronisation of the corpus from its external source (PokeAPI, Wikidata, etc.) and update entity counts and lastSyncedAt.",
+  description: "Ingests or refreshes entities from an external corpus source (PokeAPI, Wikidata) into the ontology.",
   status: "active",
   parameterConfiguration: {
     corpusId: reqStr(),
@@ -360,16 +463,35 @@ export const actionSyncMediaCorpus = defineCreateObjectAction({
   },
 });
 
+export const actionClassifyMediaEntity = defineCreateObjectAction({
+  objectType: objMediaEntity,
+  apiName: "classify-media-entity",
+  displayName: "Classify Media Entity",
+  description: "Assigns a taxonomy classification to a media entity based on its attributes and corpus metadata.",
+  status: "active",
+  parameterConfiguration: {
+    entityId: reqStr(),
+    displayName: reqStr(),
+    classification: reqStr(),
+    scoreValue: reqDbl(),
+    egressPermitted: reqBool(),
+    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
+    validationDigest: reqStr(),
+    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
+    createdAt: reqTs(),
+  },
+});
+
 export const actionScoreMediaEntity = defineCreateObjectAction({
   objectType: objMediaEntity,
   apiName: "score-media-entity",
   displayName: "Score Media Entity",
-  description: "Recompute the relevance score for a media entity using the score module and update scoreValue.",
+  description: "Computes a relevance score for a media entity using the media/score.cljk scoring function.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
-    entityType: reqStr(),
     displayName: reqStr(),
+    classification: reqStr(),
     scoreValue: reqDbl(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
@@ -383,13 +505,13 @@ export const actionPublishKotobaDatom = defineCreateObjectAction({
   objectType: objKotobaDatom,
   apiName: "publish-kotoba-datom",
   displayName: "Publish Kotoba Datom",
-  description: "Emit a datom to the Kotoba S-form datomic surface via the registered operator DID.",
+  description: "Publishes a governed assertion about a media entity as a Kotoba S-form datom to the Kotoba store.",
   status: "active",
   parameterConfiguration: {
     datomId: reqStr(),
-    entityRef: reqStr(),
-    attributeRef: reqStr(),
-    valueString: reqStr(),
+    attribute: reqStr(),
+    value: reqStr(),
+    txId: reqInt(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -402,32 +524,13 @@ export const actionRunMediaDesk = defineCreateObjectAction({
   objectType: objMediaDesk,
   apiName: "run-media-desk",
   displayName: "Run Media Desk",
-  description: "Execute a desk run that orchestrates collection, scoring, and publishing for associated corpora.",
+  description: "Executes a batch processing run across all entities assigned to the desk.",
   status: "active",
   parameterConfiguration: {
     deskId: reqStr(),
-    deskName: reqStr(),
-    actorDid: reqStr(),
-    runCount: reqInt(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
-  },
-});
-
-export const actionClassifyMediaEntity = defineCreateObjectAction({
-  objectType: objMediaEntity,
-  apiName: "classify-media-entity",
-  displayName: "Classify Media Entity",
-  description: "Assign or update the taxonomy classification for a media entity based on the taxonomy module.",
-  status: "active",
-  parameterConfiguration: {
-    entityId: reqStr(),
-    entityType: reqStr(),
-    displayName: reqStr(),
-    scoreValue: reqDbl(),
+    deskLabel: reqStr(),
+    batchSize: reqInt(),
+    lastRunAt: reqTs(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
